@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "task_id": "ORCH-000A",
+      "title": "Build local autonomous dispatcher core",
+      "agent": "codex",
+      "status": "QUEUED",
+      "depends_on": [],
+      "blocks": ["REV-001A", "REV-001B"],
+      "audit_required": true,
+      "task_path": "orchestration/inbox/codex/ORCH-000A.json"
+    },
+    {
+      "task_id": "ORCH-000B",
+      "title": "Adversarial acceptance design for dispatcher",
+      "agent": "claude",
+      "status": "QUEUED",
+      "depends_on": [],
+      "blocks": ["REV-001A", "REV-001B"],
+      "audit_required": true,
+      "task_path": "orchestration/inbox/claude/ORCH-000B.json"
+    },
+    {
+      "task_id": "REV-001A",
+      "title": "Revenue core foundation",
+      "agent": "codex",
+      "status": "BLOCKED",
+      "depends_on": ["ORCH-000A", "ORCH-000B"],
+      "audit_required": true
+    },
+    {
+      "task_id": "REV-001B",
+      "title": "Commercial shell foundation",
+      "agent": "claude",
+      "status": "BLOCKED",
+      "depends_on": ["ORCH-000A", "ORCH-000B"],
+      "audit_required": true
+    }
+  ]
+}
