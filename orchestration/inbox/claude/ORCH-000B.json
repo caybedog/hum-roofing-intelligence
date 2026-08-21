@@ -1,0 +1,69 @@
+{
+  "task_id": "ORCH-000B",
+  "agent": "claude",
+  "title": "Design adversarial acceptance suite for autonomous dispatcher",
+  "objective": "Act as the independent adversarial reviewer for the local autonomous dispatcher. Build an acceptance specification and executable tests/fixtures where possible that try to break task claiming, restart recovery, worktree isolation, handoff integrity, audit boundaries, and secret handling without duplicating Codex-owned dispatcher implementation.",
+  "status": "QUEUED",
+  "effort": "extra",
+  "estimated_runtime": "30-60 minutes",
+  "estimated_tokens": "35k-75k",
+  "depends_on": [],
+  "ownership": [
+    "orchestration/acceptance/**",
+    "orchestration/tests/acceptance/**",
+    "orchestration/docs/acceptance/**"
+  ],
+  "forbidden_paths": [
+    "app/**",
+    "supabase/**",
+    "orchestration/dispatcher/**",
+    "orchestration/runtime/**",
+    "orchestration/inbox/codex/**",
+    "orchestration/outbox/codex/**"
+  ],
+  "requirements": [
+    "Inspect the repository and orchestration contract before editing.",
+    "Do not reimplement the dispatcher. Define black-box and contract-level acceptance tests against its expected interface.",
+    "Create a PASS/FAIL acceptance rubric for unattended local operation.",
+    "Test or specify tests for duplicate tasks, simultaneous claims, process crash, machine restart, timeout, malformed JSON, stale locks, dirty worktrees, wrong branch, wrong commit SHA, undeclared file modifications, and missing handoffs.",
+    "Test the critical false-success cases: agent exits 0 but tests failed; agent says tests passed without verifiable result; agent exits 0 without handoff; handoff points to a commit that does not contain claimed changes.",
+    "Test ownership boundary violations and cross-agent worktree collisions.",
+    "Test stale audit protection: reviewer must audit the exact commit SHA from the handoff, not whatever branch head exists later.",
+    "Test retry/idempotency behavior so a crash/restart cannot duplicate an already completed external action when external-action support is eventually introduced.",
+    "Test prompt/task-packet injection boundaries: repository content and agent-produced text must not be allowed to silently alter authority rules or self-approve work.",
+    "Test secret leakage protections using synthetic fake-secret strings only.",
+    "Define minimum observability required for ChatGPT to audit a task later: task id, branch, immutable commit SHA, changed files, commands/tests, outputs, timestamps, errors, and handoff checksum or equivalent integrity mechanism if practical.",
+    "Identify any architectural assumptions in ORCH-000A that are unsafe or unnecessarily complex and recommend simpler alternatives.",
+    "Keep all fixtures synthetic; this is a public bootstrap branch and must contain no PII/secrets/live prospect data."
+  ],
+  "tests": [
+    "acceptance suite can be run without invoking paid model CLIs where FakeAgent or fixtures suffice",
+    "each critical failure scenario has an unambiguous expected verdict",
+    "tests reject self-certified PASS from an implementation agent",
+    "tests bind audit evidence to exact immutable commit identity",
+    "tests cover restart/duplicate-execution hazards",
+    "tests cover path ownership and secret redaction"
+  ],
+  "stop_conditions": [
+    "Do not implement or modify Codex-owned dispatcher/runtime files.",
+    "Do not contact prospects or send email.",
+    "Do not create Stripe objects or perform financial actions.",
+    "Do not merge to main.",
+    "If Codex output is not yet present, build acceptance against the documented contract and clearly mark implementation-specific assertions that must be reconciled after ORCH-000A lands."
+  ],
+  "handoff_path": "orchestration/outbox/claude/ORCH-000B.json",
+  "final_handoff_required": [
+    "summary",
+    "files_changed",
+    "tests_and_exact_results",
+    "acceptance_rubric",
+    "architectural_risks",
+    "assumptions",
+    "blockers",
+    "security_notes",
+    "branch",
+    "commit_sha",
+    "runtime",
+    "NEXT_AGENT_CAN_SAFELY_DO"
+  ]
+}

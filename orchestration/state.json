@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "project": "revenue-sprint",
+  "control_plane": "github",
+  "executive_memory": "google-drive",
+  "bootstrap_repository": "caybedog/hum-roofing-intelligence",
+  "bootstrap_branch": "orchestration/revenue-bootstrap",
+  "bootstrap_visibility": "public",
+  "privacy_mode": "synthetic-and-non-sensitive-only",
+  "status": "BOOTSTRAPPING",
+  "current_phase": "ORCHESTRATION_0A",
+  "authoritative_reviewer": "chatgpt",
+  "agents": {
+    "codex": {"status": "READY_FOR_TASK", "current_task_id": "ORCH-000A"},
+    "claude": {"status": "READY_FOR_TASK", "current_task_id": "ORCH-000B"}
+  },
+  "readiness_gates": {
+    "A_shared_operational_repo": "PARTIAL_BOOTSTRAP_PUBLIC",
+    "B_local_dispatcher": "NOT_BUILT",
+    "C_independent_audit_loop": "PARTIAL_HOURLY_WATCHER",
+    "D_payment_collection": "NOT_LIVE",
+    "E_customer_acquisition": "NOT_LIVE",
+    "F_fulfillment": "NOT_ACCEPTANCE_TESTED"
+  },
+  "next_action": "Run ORCH-000A and ORCH-000B in parallel when local Claude Code and Codex execution is available; then audit both handoffs before unblocking revenue implementation.",
+  "safety": {
+    "auto_merge": false,
+    "live_outreach": false,
+    "live_payments": false,
+    "store_secrets_in_repo": false,
+    "store_customer_pii_in_repo": false
+  }
+}

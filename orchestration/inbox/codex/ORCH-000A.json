@@ -1,0 +1,74 @@
+{
+  "task_id": "ORCH-000A",
+  "agent": "codex",
+  "title": "Build local autonomous dispatcher core",
+  "objective": "Implement the unattended local dispatcher that consumes GitHub task packets, launches Codex and Claude Code in isolated worktrees, captures structured completion packets, survives retries/restarts safely, and never treats agent self-reported success as audit approval.",
+  "status": "QUEUED",
+  "effort": "extra",
+  "estimated_runtime": "35-75 minutes",
+  "estimated_tokens": "40k-90k",
+  "depends_on": [],
+  "ownership": [
+    "orchestration/runtime/**",
+    "orchestration/dispatcher/**",
+    "orchestration/tests/dispatcher/**",
+    "orchestration/launchd/**",
+    "orchestration/docs/dispatcher/**"
+  ],
+  "forbidden_paths": [
+    "app/**",
+    "supabase/**",
+    "orchestration/inbox/claude/**",
+    "orchestration/outbox/claude/**"
+  ],
+  "requirements": [
+    "First inspect repository status and `codex --help` and `claude --help`; do not guess CLI flags.",
+    "Use a simple local implementation suitable for macOS; prefer Python standard library plus minimal dependencies unless repository conventions strongly favor another existing runtime.",
+    "Implement task discovery, schema validation, atomic claiming, durable local state, bounded retries, timeouts, cancellation-safe cleanup, and idempotent task execution semantics.",
+    "Run Claude Code and Codex in separate git worktrees/branches so they cannot edit the same working tree concurrently.",
+    "Capture stdout/stderr, exit status, start/end timestamps, runtime, resulting branch, commit SHA when available, changed-file list, and handoff packet path.",
+    "Require each task to end in PENDING_AUDIT, never PASS. Only ChatGPT/a configured reviewer can move it to PASS/PASS_WITH_FOLLOWUPS/FAIL.",
+    "Do not auto-merge implementation code.",
+    "Implement FakeAgent adapter so concurrency/retry/crash behavior can be tested without spending model usage.",
+    "Implement Codex and Claude adapters behind one interface.",
+    "Prevent duplicate execution across daemon restart by using durable task identity and leases/locks.",
+    "Detect agent exit 0 with missing/invalid handoff as failure, not success.",
+    "Redact likely secrets from logs and never commit environment variables or credentials.",
+    "Provide a launchd plist/template or documented installation boundary, but do not require secrets inside the plist.",
+    "Document how the dispatcher pulls orchestration state and pushes completion packets.",
+    "Keep the implementation portable so orchestration can move from this public bootstrap repo to a private repo later. Do not put sensitive data in tests or fixtures."
+  ],
+  "tests": [
+    "two independent queued tasks execute concurrently with FakeAgent",
+    "same task cannot be claimed twice",
+    "daemon restart during RUNNING task does not blindly duplicate execution",
+    "timeout marks task failed/retryable according to policy",
+    "agent exit 0 without handoff fails validation",
+    "malformed task packet is quarantined/rejected",
+    "worktree isolation prevents cross-agent file collision",
+    "dirty worktree is detected before destructive operations",
+    "secret-like strings are redacted from captured logs",
+    "completed agent work ends PENDING_AUDIT rather than PASS"
+  ],
+  "stop_conditions": [
+    "Do not send email or contact prospects.",
+    "Do not create Stripe objects or make financial changes.",
+    "Do not modify HUM product behavior outside the owned orchestration paths.",
+    "Do not merge to main.",
+    "If real Claude/Codex CLIs are unavailable, finish FakeAgent implementation/tests and document the exact missing dependency rather than inventing CLI behavior."
+  ],
+  "handoff_path": "orchestration/outbox/codex/ORCH-000A.json",
+  "final_handoff_required": [
+    "summary",
+    "files_changed",
+    "tests_and_exact_results",
+    "public_interfaces",
+    "assumptions",
+    "blockers",
+    "security_notes",
+    "branch",
+    "commit_sha",
+    "runtime",
+    "NEXT_AGENT_CAN_SAFELY_DO"
+  ]
+}
